@@ -1,0 +1,156 @@
+# CCNA Lab: The Life of a Packet — ARP, ICMP, and Router Forwarding
+
+## Overview
+
+This Cisco Packet Tracer lab demonstrates how an IP packet travels from a source PC to a remote server and how the server's reply returns to the PC.
+
+The lab focuses on Address Resolution Protocol (ARP), Internet Control Message Protocol (ICMP), Ethernet frame forwarding, router forwarding decisions, and the differences between Layer 2 and Layer 3 addressing.
+
+## Learning Objectives
+
+- Understand how a PC determines whether a destination is local or remote.
+- Understand how ARP resolves IP addresses to MAC addresses.
+- Observe how a switch forwards Ethernet frames.
+- Understand how routers forward packets using routing tables.
+- Identify how MAC addresses change at each routed hop.
+- Understand why source and destination IP addresses normally remain unchanged.
+- Identify ICMP Echo Request and Echo Reply messages.
+
+## Network Topology
+
+```text
+PC1
+ |
+SW1
+ |
+R1
+ |
+ISP1
+ |
+Server
+```
+
+## IP Addressing Table
+
+| Device | Interface | IP Address | Subnet Mask |
+|---|---|---|---|
+| PC1 | FastEthernet0 | 192.168.10.10 | 255.255.255.0 |
+| R1 | GigabitEthernet0/0 | 192.168.10.1 | 255.255.255.0 |
+| R1 | GigabitEthernet0/1 | 203.0.113.1 | 255.255.255.252 |
+| ISP1 | GigabitEthernet0/0 | 203.0.113.2 | 255.255.255.252 |
+| ISP1 | GigabitEthernet0/1 | 198.51.100.1 | 255.255.255.0 |
+| Server | FastEthernet0 | 198.51.100.10 | 255.255.255.0 |
+
+### Default Gateways
+
+- PC1: `192.168.10.1`
+- Server: `198.51.100.1`
+
+## Packet Journey
+
+### 1. PC1 Determines the Destination Is Remote
+
+PC1 has the IP address `192.168.10.10/24` and wants to communicate with `198.51.100.10`.
+
+Because the server is outside PC1's local subnet, PC1 sends the packet to its default gateway, R1.
+
+### 2. ARP Resolution Between PC1 and R1
+
+PC1 broadcasts an ARP request to discover the MAC address associated with `192.168.10.1`.
+
+R1 responds with its MAC address, allowing PC1 to build the Ethernet frame.
+
+### 3. R1 Forwards the Packet to ISP1
+
+R1 examines the destination IP address and uses its routing table to select ISP1 as the next hop.
+
+R1 creates a new Ethernet frame for the ISP1 link.
+
+### 4. ISP1 Resolves the Server's MAC Address
+
+ISP1 recognizes that `198.51.100.10` belongs to its directly connected network.
+
+It sends an ARP request asking for the MAC address associated with `198.51.100.10`.
+
+The server responds with its MAC address.
+
+### 5. ICMP Echo Request Reaches the Server
+
+ISP1 forwards the ICMP Echo Request to the server.
+
+- Source IP: `192.168.10.10`
+- Destination IP: `198.51.100.10`
+- ICMP Type: `8` — Echo Request
+
+### 6. Server Sends an ICMP Echo Reply
+
+The server responds to PC1.
+
+- Source IP: `198.51.100.10`
+- Destination IP: `192.168.10.10`
+- ICMP Type: `0` — Echo Reply
+
+### 7. Reply Returns to PC1
+
+ISP1 forwards the reply to R1. R1 then forwards it through SW1 to PC1.
+
+PC1 successfully receives the Echo Reply.
+
+## Important Networking Concepts
+
+### Layer 2 vs. Layer 3
+
+| Layer | Information | Behavior |
+|---|---|---|
+| Layer 2 | MAC addresses | Changes at each routed hop |
+| Layer 3 | IP addresses | Normally remains unchanged across routed hops |
+
+### ARP
+
+ARP discovers the MAC address associated with an IPv4 address on the local network.
+
+### ICMP
+
+- Type 8: Echo Request
+- Type 0: Echo Reply
+
+### Router Forwarding
+
+Routers examine destination IP addresses and use routing tables to determine the next hop.
+
+They also decrement the packet's TTL and rebuild the Layer 2 frame for the outgoing interface.
+
+## Verification Results
+
+The lab successfully demonstrated:
+
+- ARP resolution between PC1 and R1.
+- ARP resolution between ISP1 and the server.
+- Successful ICMP Echo Request delivery.
+- Successful ICMP Echo Reply delivery.
+- Successful return path from the server to PC1.
+- Different MAC addresses across routed links while the IP addresses remained unchanged.
+
+## Step-by-Step Lab Instructions
+
+1. Open Cisco Packet Tracer.
+2. Build the topology using PC1, SW1, R1, ISP1, and Server.
+3. Connect the devices using Ethernet cables.
+4. Configure the IP addresses and default gateways.
+5. Configure routing between R1 and ISP1, including the return route to PC1's LAN.
+6. Verify connectivity with a ping from PC1 to the server.
+7. Switch to Simulation mode.
+8. Enable ARP and ICMP filters.
+9. Generate a Simple PDU from PC1 to the server.
+10. Advance the simulation and observe ARP resolution.
+11. Inspect the ICMP Echo Request as it travels to the server.
+12. Inspect the ICMP Echo Reply as it returns to PC1.
+13. Compare Layer 2 MAC addresses and Layer 3 IP addresses at different hops.
+
+## Conclusion
+
+This lab provided a practical demonstration of packet forwarding across multiple networks.
+
+It showed how ARP enables devices to discover local MAC addresses, how switches forward Ethernet frames, how routers use routing tables to forward packets, and how ICMP verifies end-to-end connectivity.
+
+Understanding the life of a packet is fundamental to learning routing, switching, and network troubleshooting.
